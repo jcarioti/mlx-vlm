@@ -2134,8 +2134,13 @@ class BatchGenerator:
         self.draft_kind = draft_kind
         self.draft_block_size = draft_block_size
         self.greedy_sampling = greedy_sampling or sampler is None
-        if self.draft_model is not None:
+        allow_apc_with_mtp = (
+            self.draft_model is not None
+            and self.draft_kind == "mtp"
+        )
+        if self.draft_model is not None and not allow_apc_with_mtp:
             apc_manager = None
+        if self.draft_model is not None:
             compute_logprobs = False
             top_logprobs_k = 0
             self.compute_logprobs = False

@@ -191,6 +191,12 @@ mlx_vlm.generate --model mlx-community/gemma-4-31B-it-bf16 \
 mlx_vlm.server --model mlx-community/gemma-4-31B-it-bf16 \
   --draft-model mlx-community/gemma-4-31B-it-assistant-bf16 \
   --draft-kind mtp --draft-block-size 4
+
+# Server with automatic prefix caching
+APC_ENABLED=1 APC_NUM_BLOCKS=4096 \
+mlx_vlm.server --model mlx-community/gemma-4-31B-it-bf16 \
+  --draft-model mlx-community/gemma-4-31B-it-assistant-bf16 \
+  --draft-kind mtp --draft-block-size 4
 ```
 
 Supported pairings (target ↔ drafter):
@@ -705,7 +711,7 @@ Common APC environment variables:
 | `APC_LAYER_MAJOR_MEMORY_MIN_TOKENS` | `50000` | Store long warm-memory prefixes as compact layer-major snapshots instead of per-block tensors |
 | `APC_HASH` | `fast` | Set to `sha256` for a stable cryptographic hash |
 
-APC is disabled automatically for models that use a custom cache layout. On the server, APC is also skipped when KV-cache quantization is enabled.
+APC is disabled automatically for models that use a custom cache layout. On the server, APC is also skipped when KV-cache quantization is enabled. Speculative drafters keep APC disabled unless they use the Gemma 4 MTP assistant path, which shares the target KV layout and can reuse cached prefixes.
 
 #### KV Cache Quantization
 
